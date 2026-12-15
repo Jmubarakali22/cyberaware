@@ -43,6 +43,9 @@ let pool = null;
 let initPromise = null;
 
 function getPool() {
+  if (!DB_HOST || !DB_USER || !DB_PASSWORD) {
+    throw new Error('Missing database environment variables (DB_HOST, DB_USER, DB_PASSWORD). Add them in Vercel -> Project Settings -> Environment Variables.');
+  }
   if (!pool) {
     pool = mysql.createPool({
       host: DB_HOST,
@@ -75,6 +78,9 @@ function verifyPassword(password, stored) {
 }
 
 async function initSchemaAndSeed() {
+  if (!DB_HOST || !DB_USER || !DB_PASSWORD) {
+    throw new Error('Missing database environment variables (DB_HOST, DB_USER, DB_PASSWORD). Add them in Vercel -> Project Settings -> Environment Variables.');
+  }
   // Ensure database exists first via bootstrap connection
   const boot = await mysql.createConnection({
     host: DB_HOST,
