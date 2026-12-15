@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberAware — Colombia Cybersecurity Marketplace</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">CA</div>
+      <div>
+        <div class="brand-title">CYBERAWARE</div>
+        <div class="brand-sub" id="brandSub">Colombia Cybersecurity Awareness & Service Marketplace</div>
+      </div>
+    </div>
+
+    <nav class="portal-tabs" id="portalTabs"></nav>
+
+    <div class="topbar-controls">
+      <span id="userBadge" style="display:none; font-size:12.5px; color:#e2e8f0"></span>
+      <select class="account-select" id="accountSelect" title="Switch active entity" style="display:none"></select>
+      <button class="portal-tab" id="logoutBtn" style="display:none" onclick="logout()">Logout</button>
+      <div class="lang-toggle" title="Language / Idioma">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main-content" id="mainContent">
+      <div class="card">Loading CyberAware...</div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
