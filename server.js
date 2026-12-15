@@ -1192,7 +1192,7 @@ async function handleApi(req, res, urlObj) {
     return res.end(doc.file_data);
   }
 
-  return sendJson(res, 404, { error: 'API route not found' });
+  return sendJson(res, 404, { error: 'API route not found', url: req.url, path: pathname });
 }
 
 function serveStatic(req, res, urlObj) {
