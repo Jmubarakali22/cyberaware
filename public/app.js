@@ -747,36 +747,36 @@ function renderCustomerPortal() {
   }
 
   if (state.tab === 'catalogue') {
+    const selectedCount = state.preselectedServiceIds.length;
     return `
       <div class="page-header">
         <div>
-          <h1 class="page-title">${es ? 'Catálogo de Servicios' : 'Service Catalogue'}</h1>
-          <p class="page-subtitle">${es ? 'Consulte descripciones y tarifas publicadas; seleccione una o más categorías para iniciar una solicitud.' : 'Browse admin-managed service categories and published pricing, then select one or more categories to start a request.'}</p>
+          <h1 class="page-title">${es ? 'Catálogo de servicios' : 'Service catalogue'}</h1>
+          <p class="page-subtitle">${es ? 'Elija uno o más servicios. Las tarifas publicadas se muestran antes de solicitar.' : 'Choose one or more services. Published prices are shown before you request.'}</p>
         </div>
-        <button class="btn btn-primary" onclick="startRequestFromCatalogue()">+ ${es ? 'Solicitar Categorías Seleccionadas' : 'Request Selected Categories'}</button>
+        <button class="btn btn-teal" onclick="startRequestFromCatalogue()">
+          ${es ? 'Solicitar seleccionados' : 'Request selected'}${selectedCount ? ` (${selectedCount})` : ''}
+        </button>
       </div>
 
-      <div class="card">
-        <div class="card-header"><h3 class="card-title">${es ? 'Categorías de Servicio (Administradas por Plataforma)' : 'Admin-Managed Service Categories'}</h3></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Select</th><th>Code</th><th>${es ? 'Servicio' : 'Service'}</th><th>${es ? 'Grupo' : 'Group'}</th><th>${es ? 'Diagnóstico Fijo' : 'Diagnostic Fee'}</th><th>${es ? 'Tarifa/Hora' : 'Hourly Rate'}</th><th>Est. Hours</th></tr>
-            </thead>
-            <tbody>
-              ${d.catalogue.map(s => `
-                <tr>
-                  <td><input type="checkbox" name="catSelect" value="${s.id}" ${state.preselectedServiceIds.includes(s.id) ? 'checked' : ''} /></td>
-                  <td class="mono">${esc(s.code)}</td>
-                  <td><strong>${esc(es ? s.name_es : s.name_en)}</strong><div class="muted">${esc(es ? s.description_es : s.description_en)}</div></td>
-                  <td>${esc(s.group_name)}</td>
-                  <td>${cop(s.fixed_diagnostic_fee)}</td>
-                  <td>${cop(s.base_hourly_rate)}/h</td>
-                  <td>${s.estimated_hours}h</td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
+      <div class="catalogue-grid">
+        ${d.catalogue.map(s => {
+          const isSel = state.preselectedServiceIds.includes(s.id);
+          return `
+            <div class="service-card ${isSel ? 'selected' : ''}" onclick="toggleCatalogueCard(${s.id})">
+              <div>
+                <div class="service-card-top">
+                  <div class="service-icon-box">${serviceIconSvg(s.code)}</div>
+                  <input type="checkbox" class="service-card-check" ${isSel ? 'checked' : ''} onclick="event.stopPropagation(); toggleCatalogueCard(${s.id})" />
+                </div>
+                <h3 class="service-card-title">${esc(es ? s.name_es : s.name_en)}</h3>
+                <p class="service-card-desc">${esc(es ? s.description_es : s.description_en)}</p>
+              </div>
+              <div class="service-card-price">
+                ${es ? 'Desde' : 'Fixed from'} $${Number(s.fixed_diagnostic_fee).toLocaleString('es-CO')} • $${Number(s.base_hourly_rate).toLocaleString('es-CO')}/${es ? 'hora' : 'hour'}
+              </div>
+            </div>`;
+        }).join('')}
       </div>
     `;
   }
@@ -1803,8 +1803,31 @@ function renderAdminPortal() {
 // ============================================================================
 // ACTION HANDLERS (API Mutations -> Reload SQLite Data)
 // ============================================================================
+function serviceIconSvg(code) {
+  const c = String(code || '').toUpperCase();
+  if (c.includes('INC')) {
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+  }
+  if (c.includes('COMP')) {
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+  }
+  if (c.includes('CLOUD')) {
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`;
+  }
+  if (c.includes('ENDP')) {
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`;
+  }
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+}
+
+window.toggleCatalogueCard = (id) => {
+  const idx = state.preselectedServiceIds.indexOf(id);
+  if (idx === -1) state.preselectedServiceIds.push(id);
+  else state.preselectedServiceIds.splice(idx, 1);
+  renderMain();
+};
+
 window.startRequestFromCatalogue = () => {
-  state.preselectedServiceIds = Array.from(document.querySelectorAll('input[name="catSelect"]:checked')).map(el => Number(el.value));
   switchTab('requests');
 };
 

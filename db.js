@@ -56,6 +56,10 @@ function getPool() {
       ssl: buildSslConfig(),
       waitForConnections: true,
       connectionLimit: 5,
+      maxIdle: 3,
+      idleTimeout: 60000,
+      enableKeepAlive: true,
+      keepAliveInitialDelay: 10000,
       connectTimeout: 10000
     });
   }
@@ -686,9 +690,20 @@ async function ensureInitialized() {
   return initPromise;
 }
 
-async function query(sql, params = []) {
+async function runWithRetry(sql, params) {
   await ensureInitialized();
-  const [rows] = await getPool().query(sql, params);
+  try {
+    return await getPool().query(sql, params);
+  } catch (err) {
+    if (err && (err.code === 'ECONNRESET' || err.code === 'PROTOCOL_CONNECTION_LOST')) {
+      return await getPool().query(sql, params);
+    }
+    throw err;
+  }
+}
+
+async function query(sql, params = []) {
+  const [rows] = await runWithRetry(sql, params);
   return rows;
 }
 
@@ -698,8 +713,7 @@ async function queryOne(sql, params = []) {
 }
 
 async function execute(sql, params = []) {
-  await ensureInitialized();
-  const [result] = await getPool().query(sql, params);
+  const [result] = await runWithRetry(sql, params);
   return result;
 }
 
