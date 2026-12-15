@@ -1217,6 +1217,11 @@ function serveStatic(req, res, urlObj) {
 async function requestHandler(req, res) {
   try {
     const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    if (urlObj.searchParams.has('__api_path')) {
+      const apiPath = urlObj.searchParams.get('__api_path').replace(/^\/+/, '');
+      urlObj.searchParams.delete('__api_path');
+      urlObj.pathname = `/api/${apiPath}`;
+    }
     if (urlObj.pathname.startsWith('/api/')) {
       return await handleApi(req, res, urlObj);
     }
